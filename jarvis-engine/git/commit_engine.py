@@ -8,35 +8,33 @@ class CommitEngine:
         self.repo_path = repo_path
 
     # -----------------------------
-    # CREATE BRANCH
+    # SAFE STAGE (IMPORTANT UPGRADE)
     # -----------------------------
-    def create_branch(self, branch_name: str):
+    def stage_files(self, files: list):
 
         try:
-            subprocess.run(
-                ["git", "checkout", "-b", branch_name],
-                cwd=self.repo_path,
-                check=True
-            )
+            for file in files:
+
+                subprocess.run(
+                    ["git", "add", file],
+                    cwd=self.repo_path,
+                    check=True
+                )
+
             return True
 
         except Exception as e:
-            print("Branch error:", e)
+            print("Stage error:", e)
             return False
 
     # -----------------------------
-    # COMMIT CHANGES
+    # COMMIT ONLY STAGED FILES
     # -----------------------------
     def commit(self, message: str):
 
         try:
-            subprocess.run(
-                ["git", "add", "."],
-                cwd=self.repo_path,
-                check=True
-            )
 
-            full_message = f"[JARVIS] {message} - {datetime.now().isoformat()}"
+            full_message = f"[JARVIS V2] {message} - {datetime.now().isoformat()}"
 
             subprocess.run(
                 ["git", "commit", "-m", full_message],
@@ -51,23 +49,46 @@ class CommitEngine:
             return False
 
     # -----------------------------
-    # AUTO FLOW (BRANCH + COMMIT)
+    # MAIN EXECUTION (SAFE FLOW)
     # -----------------------------
     def execute(self, patch: dict):
 
         task = patch.get("task", "update-code")
 
-        branch_name = "jarvis/" + task.replace(" ", "-")[:40]
+        file = patch.get("file")
 
-        print(f"🌿 Creating branch: {branch_name}")
+        print("\n🧠 JARVIS V2 GIT ENGINE")
+        print("Task:", task)
+        print("Target file:", file)
 
-        self.create_branch(branch_name)
+        # 🔥 IMPORTANT SAFETY CHECK
+        if not file:
+            print("❌ No file specified → abort")
+            return {"status": "failed", "reason": "no file"}
 
-        print("📦 Committing changes...")
+        confirm = input("\n⚠️ Apply this change? (y/n): ")
+
+        if confirm.lower() != "y":
+            print("❌ Cancelled by user")
+            return {"status": "cancelled"}
+
+        print("\n📦 Staging only affected file...")
+
+        self.stage_files([file])
+
+        print("📦 Committing...")
 
         success = self.commit(task)
 
+        print("🧾 Logging to Obsidian...")
+
+        try:
+            from core.obsidian_logger import log_patch
+            log_patch(patch)
+        except:
+            pass
+
         return {
-            "branch": branch_name,
-            "commit_success": success
+            "status": "success" if success else "failed",
+            "file": file
         }
