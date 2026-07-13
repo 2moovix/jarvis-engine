@@ -4,55 +4,23 @@ import os
 class RepositoryScanner:
 
     def __init__(self, repo_path):
-
         self.repo_path = repo_path
 
-    def scan(self):
+    def scan(self, repo_path=None):
 
-        data = {
-            "python_files": [],
-            "folders": [],
-            "file_count": 0
-        }
+        path = repo_path or self.repo_path
 
-        if not os.path.exists(self.repo_path):
-            return data
+        results = []
 
-        for root, dirs, files in os.walk(self.repo_path):
-
-            # Ignore les dossiers inutiles
-            dirs[:] = [
-                d for d in dirs
-                if d not in [
-                    "__pycache__",
-                    ".git",
-                    ".venv",
-                    "venv",
-                    ".idea",
-                    ".vscode"
-                ]
-            ]
-
-            for directory in dirs:
-
-                folder = os.path.relpath(
-                    os.path.join(root, directory),
-                    self.repo_path
-                )
-
-                data["folders"].append(folder)
+        for root, dirs, files in os.walk(path):
 
             for file in files:
 
                 if file.endswith(".py"):
 
-                    path = os.path.relpath(
-                        os.path.join(root, file),
-                        self.repo_path
-                    )
+                    results.append({
+                        "file": file,
+                        "path": os.path.join(root, file)
+                    })
 
-                    data["python_files"].append(path)
-
-        data["file_count"] = len(data["python_files"])
-
-        return data
+        return results

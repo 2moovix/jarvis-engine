@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Environment
+.env
+*.env
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Databases / runtime
+memory/*.json
+*.json.xz
+
+# Sessions / secrets
+config/*session*
+config/*.json
+
+# Backups
+backup_v1/
+backups/
+*_backup*
+backup_*/
+
+# Tests temporaires
+test_*.py
+tests/
+
+# Saved exports
+*:saved/
+：saved/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Jarvis runtime
+memory_graph.json
+registry_tmp.py
+
+# Instagram private data
+connectors/instagram/cookies.json
+connectors/instagram/*cookie*
+connectors/instagram/*session*
