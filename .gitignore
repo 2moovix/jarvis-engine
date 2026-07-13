@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Environnement
+.env
+venv/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Backups
+backups/
+backup_v1/
+
+# Runtime
+memory/*.json
+*.json.xz
+
+# Secrets Instagram
+**/cookies.json
+**/*cookie*
+**/*session*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
+*.env
+
+# Jarvis memory private data
+backend/memory/*.json
+backend/memory/*.db
+backend/reports/
